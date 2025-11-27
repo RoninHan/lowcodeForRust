@@ -1,0 +1,38 @@
+{
+  "name": "For循环示例",
+  "description": "使用for循环打印1到5",
+  "variables": [
+    {
+      "name": "i",
+      "var_type": "int",
+      "initial_value": "0"
+    }
+  ],
+  "entry_point": "start1",
+  "nodes": [
+    {
+      "id": "start1",
+      "type": "start",
+      "next": ["loop1"]
+    },
+    {
+      "id": "loop1",
+      "type": "for",
+      "init": "i = 1",
+      "condition": "i <= 5",
+      "increment": "i++",
+      "loop_nodes": ["output1"]
+    },
+    {
+      "id": "output1",
+      "type": "output",
+      "format": "i = %d\\n",
+      "values": ["i"]
+    },
+    {
+      "id": "end1",
+      "type": "end"
+    }
+  ]
+}
+

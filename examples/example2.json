@@ -1,0 +1,63 @@
+{
+  "name": "条件判断示例",
+  "description": "判断一个数是正数、负数还是零",
+  "variables": [
+    {
+      "name": "num",
+      "var_type": "int",
+      "initial_value": "0"
+    }
+  ],
+  "entry_point": "start1",
+  "nodes": [
+    {
+      "id": "start1",
+      "type": "start",
+      "next": ["input1"]
+    },
+    {
+      "id": "input1",
+      "type": "input",
+      "format": "%d",
+      "variables": ["num"],
+      "next": ["condition1"]
+    },
+    {
+      "id": "condition1",
+      "type": "condition",
+      "expression": "num > 0",
+      "true_branch": ["output1"],
+      "false_branch": ["condition2"]
+    },
+    {
+      "id": "output1",
+      "type": "output",
+      "format": "正数\\n",
+      "values": []
+    },
+    {
+      "id": "condition2",
+      "type": "condition",
+      "expression": "num < 0",
+      "true_branch": ["output2"],
+      "false_branch": ["output3"]
+    },
+    {
+      "id": "output2",
+      "type": "output",
+      "format": "负数\\n",
+      "values": []
+    },
+    {
+      "id": "output3",
+      "type": "output",
+      "format": "零\\n",
+      "values": []
+    },
+    {
+      "id": "end1",
+      "type": "end"
+    }
+  ]
+}
+

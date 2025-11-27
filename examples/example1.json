@@ -1,0 +1,69 @@
+{
+  "name": "简单计算器示例",
+  "description": "一个简单的计算器，计算1到10的和",
+  "variables": [
+    {
+      "name": "sum",
+      "var_type": "int",
+      "initial_value": "0"
+    },
+    {
+      "name": "i",
+      "var_type": "int",
+      "initial_value": "1"
+    }
+  ],
+  "entry_point": "start1",
+  "nodes": [
+    {
+      "id": "start1",
+      "type": "start",
+      "next": ["assign1"]
+    },
+    {
+      "id": "assign1",
+      "type": "assign",
+      "variable": "sum",
+      "expression": "0",
+      "next": ["assign2"]
+    },
+    {
+      "id": "assign2",
+      "type": "assign",
+      "variable": "i",
+      "expression": "1",
+      "next": ["loop1"]
+    },
+    {
+      "id": "loop1",
+      "type": "while",
+      "condition": "i <= 10",
+      "loop_nodes": ["assign3", "assign4"],
+      "next": ["output1"]
+    },
+    {
+      "id": "assign3",
+      "type": "assign",
+      "variable": "sum",
+      "expression": "sum + i",
+      "next": ["assign4"]
+    },
+    {
+      "id": "assign4",
+      "type": "assign",
+      "variable": "i",
+      "expression": "i + 1"
+    },
+    {
+      "id": "output1",
+      "type": "output",
+      "format": "Sum: %d\\n",
+      "values": ["sum"]
+    },
+    {
+      "id": "end1",
+      "type": "end"
+    }
+  ]
+}
+

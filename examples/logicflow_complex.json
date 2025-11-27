@@ -1,0 +1,177 @@
+{
+  "name": "LogicFlow复杂示例",
+  "description": "包含事件、循环、API任务、条件与回调的流程图",
+  "variables": [
+    { "name": "items_count", "type": "int", "initial_value": "ITEM_COUNT" },
+    { "name": "idx", "type": "int", "initial_value": "0" },
+    { "name": "status_code", "type": "int", "initial_value": "0" }
+  ],
+  "nodes": [
+    {
+      "id": "node-event",
+      "type": "circle",
+      "x": 620,
+      "y": 313,
+      "properties": {
+        "pattern": "event",
+        "eventName": "onMessage"
+      },
+      "text": {
+        "x": 620,
+        "y": 313,
+        "value": "事件: onMessage"
+      }
+    },
+    {
+      "id": "node-start",
+      "type": "circle",
+      "x": 801,
+      "y": 313,
+      "properties": {
+        "pattern": "start",
+        "status": "ready"
+      },
+      "text": {
+        "x": 801,
+        "y": 313,
+        "value": "开始"
+      }
+    },
+    {
+      "id": "node-loop",
+      "type": "rect",
+      "x": 800,
+      "y": 507,
+      "properties": {
+        "pattern": "loop",
+        "loopType": "for-each",
+        "iterateOn": "items_count",
+        "indexVar": "idx"
+      },
+      "text": {
+        "x": 800,
+        "y": 507,
+        "value": "循环"
+      }
+    },
+    {
+      "id": "node-api",
+      "type": "rect",
+      "x": 800,
+      "y": 600,
+      "properties": {
+        "pattern": "task",
+        "method": "GET",
+        "endpoint": "/api/users",
+        "return": "status_code"
+      },
+      "text": {
+        "x": 800,
+        "y": 600,
+        "value": "API 调用"
+      }
+    },
+    {
+      "id": "node-condition",
+      "type": "diamond",
+      "x": 800,
+      "y": 688,
+      "properties": {
+        "pattern": "condition",
+        "expression": "status_code == 200",
+        "trueLabel": "true",
+        "falseLabel": "false"
+      },
+      "text": {
+        "x": 800,
+        "y": 688,
+        "value": "条件"
+      }
+    },
+    {
+      "id": "node-end",
+      "type": "circle",
+      "x": 800,
+      "y": 892,
+      "properties": {
+        "pattern": "end",
+        "status": "done"
+      },
+      "text": {
+        "x": 800,
+        "y": 892,
+        "value": "结束"
+      }
+    },
+    {
+      "id": "node-callback",
+      "type": "rect",
+      "x": 1020,
+      "y": 688,
+      "properties": {
+        "pattern": "callback",
+        "callbackName": "handleElse"
+      },
+      "text": {
+        "x": 1020,
+        "y": 688,
+        "value": "回调"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-event-start",
+      "type": "polyline",
+      "properties": {},
+      "sourceNodeId": "node-event",
+      "targetNodeId": "node-start"
+    },
+    {
+      "id": "edge-start-loop",
+      "type": "polyline",
+      "properties": {},
+      "sourceNodeId": "node-start",
+      "targetNodeId": "node-loop"
+    },
+    {
+      "id": "edge-loop-api",
+      "type": "polyline",
+      "properties": {},
+      "sourceNodeId": "node-loop",
+      "targetNodeId": "node-api",
+      "text": { "value": "body" }
+    },
+    {
+      "id": "edge-api-condition",
+      "type": "polyline",
+      "properties": {},
+      "sourceNodeId": "node-api",
+      "targetNodeId": "node-condition"
+    },
+    {
+      "id": "edge-condition-end",
+      "type": "polyline",
+      "properties": {},
+      "sourceNodeId": "node-condition",
+      "targetNodeId": "node-end",
+      "text": { "value": "true" }
+    },
+    {
+      "id": "edge-condition-callback",
+      "type": "polyline",
+      "properties": {},
+      "sourceNodeId": "node-condition",
+      "targetNodeId": "node-callback",
+      "text": { "value": "false" }
+    },
+    {
+      "id": "edge-callback-end",
+      "type": "polyline",
+      "properties": {},
+      "sourceNodeId": "node-callback",
+      "targetNodeId": "node-end"
+    }
+  ]
+}
+

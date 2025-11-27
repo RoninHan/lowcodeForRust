@@ -1,0 +1,110 @@
+{
+  "name": "LogicFlow条件判断示例",
+  "description": "演示如何使用LogicFlow导出的JSON直接生成C代码",
+  "variables": [
+    {
+      "name": "num",
+      "type": "int",
+      "initial_value": "0"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "node_start",
+      "type": "start",
+      "x": 120,
+      "y": 60
+    },
+    {
+      "id": "node_input",
+      "type": "input",
+      "x": 220,
+      "y": 60,
+      "properties": {
+        "format": "%d",
+        "variables": ["num"]
+      }
+    },
+    {
+      "id": "node_condition",
+      "type": "condition",
+      "x": 340,
+      "y": 60,
+      "properties": {
+        "expression": "num > 0"
+      },
+      "text": {
+        "value": "num > 0?"
+      }
+    },
+    {
+      "id": "node_positive",
+      "type": "output",
+      "x": 460,
+      "y": 20,
+      "properties": {
+        "format": "正数\\n"
+      }
+    },
+    {
+      "id": "node_negative",
+      "type": "output",
+      "x": 460,
+      "y": 100,
+      "properties": {
+        "format": "非正数\\n"
+      }
+    },
+    {
+      "id": "node_end",
+      "type": "end",
+      "x": 580,
+      "y": 60
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_start_input",
+      "type": "polyline",
+      "sourceNodeId": "node_start",
+      "targetNodeId": "node_input"
+    },
+    {
+      "id": "edge_input_condition",
+      "type": "polyline",
+      "sourceNodeId": "node_input",
+      "targetNodeId": "node_condition"
+    },
+    {
+      "id": "edge_condition_positive",
+      "type": "polyline",
+      "sourceNodeId": "node_condition",
+      "targetNodeId": "node_positive",
+      "text": {
+        "value": "true"
+      }
+    },
+    {
+      "id": "edge_condition_negative",
+      "type": "polyline",
+      "sourceNodeId": "node_condition",
+      "targetNodeId": "node_negative",
+      "text": {
+        "value": "false"
+      }
+    },
+    {
+      "id": "edge_positive_end",
+      "type": "polyline",
+      "sourceNodeId": "node_positive",
+      "targetNodeId": "node_end"
+    },
+    {
+      "id": "edge_negative_end",
+      "type": "polyline",
+      "sourceNodeId": "node_negative",
+      "targetNodeId": "node_end"
+    }
+  ]
+}
+
