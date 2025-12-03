@@ -1,0 +1,4 @@
+    Finished `release` profile [optimized] target(s) in 0.14s
+     Running `target/release/lowcode-for-c-server`
+🚀 服务已启动: http://0.0.0.0:8257
+服务器启动失败: 端口绑定失败: Address already in use (os error 48)

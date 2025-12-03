@@ -1,6 +1,15 @@
-# C语言代码生成器
+# LowCodeForC - C语言代码生成器
 
-一个基于Rust开发的代码生成器，可以通过JSON配置文件生成C语言逻辑代码。该工具旨在支持从流程图转换为JSON，再生成C代码的完整工作流。
+一个基于Rust开发的强大代码生成器SDK和Web服务，可以通过JSON配置文件生成C语言逻辑代码。该工具旨在支持从流程图转换为JSON，再生成C代码的完整工作流。
+
+## 特性
+
+- 📦 **SDK模式**: 可作为库集成到其他Rust项目中
+- 🌐 **Web服务**: 提供HTTP API服务
+- 🎨 **可视化编辑器**: React + LogicFlow 前端界面
+- 🔄 **多格式支持**: 支持Flowchart JSON和LogicFlow JSON
+- ⚙️ **可配置**: 支持自定义代码风格、缩进、头文件等
+- 🎯 **类型安全**: 完整的错误处理和类型系统
 
 ## 功能特性
 
@@ -20,6 +29,17 @@
 
 ## 安装
 
+### 作为SDK使用
+
+在 `Cargo.toml` 中添加依赖：
+
+```toml
+[dependencies]
+lowcode-for-c = { path = "../lowcodeForRust" }
+```
+
+### 作为Web服务使用
+
 确保已安装Rust（推荐使用rustup）：
 
 ```bash
@@ -28,20 +48,65 @@ cd lowcodeForRust
 cargo build --release
 ```
 
-## 使用方法
+详细SDK使用文档请参考 [SDK.md](SDK.md)
 
-```bash
-cargo run -- <JSON文件路径> [输出C文件路径]
+### 作为SDK使用示例
+
+```rust
+use lowcode_for_c::{CodeGenerator, parse_from_str};
+
+let json = r#"
+{
+  "name": "示例",
+  "entry_point": "start1",
+  "nodes": [
+    {"id": "start1", "type": "start", "next": ["end1"]},
+    {"id": "end1", "type": "end"}
+  ]
+}"#;
+
+let flowchart = parse_from_str(json)?;
+let mut generator = CodeGenerator::new();
+let c_code = generator.generate(&flowchart);
 ```
 
-示例：
+更多示例请运行：`cargo run --example sdk_example`
+
+## 使用方法
+
+### 启动 Web 服务
 
 ```bash
-# 使用示例JSON文件生成C代码
-cargo run -- examples/example1.json output.c
+# 默认监听 0.0.0.0:8080，可通过 HOST / PORT 环境变量覆盖
+cargo run --release
+# HOST=127.0.0.1 PORT=9000 cargo run --release
+```
 
-# 或者编译后直接运行
-./target/release/lowcodeForRust examples/example1.json output.c
+服务启动后暴露以下端点：
+
+| 方法 | 路径        | 说明                              |
+| ---- | ----------- | --------------------------------- |
+| GET  | `/`         | 简单欢迎信息                      |
+| GET  | `/health`   | 健康检查，返回 `ok`               |
+| POST | `/generate` | 请求体为 Flowchart/LogicFlow JSON，响应包含生成的 C 代码 |
+
+### 调用示例
+
+```bash
+curl -X POST http://localhost:8080/generate \
+  -H "Content-Type: application/json" \
+  --data @examples/logicflow_example.json
+```
+
+响应示例：
+
+```json
+{
+  "name": "LogicFlow条件判断示例",
+  "description": "演示如何使用LogicFlow导出的JSON直接生成C代码",
+  "node_count": 6,
+  "code": "#include <stdio.h>\\n..."
+}
 ```
 
 ## JSON格式说明
@@ -213,7 +278,7 @@ LogicFlow 默认以 `nodes` + `edges` 形式描述流程图。只需确保每个
 
 ## 示例
 
-项目包含四个示例JSON文件：
+项目包含五个示例JSON文件：
 
 1. **example1.json** - 计算1到10的和
 2. **example2.json** - 判断数字正负性
@@ -224,30 +289,54 @@ LogicFlow 默认以 `nodes` + `edges` 形式描述流程图。只需确保每个
 运行示例：
 
 ```bash
-cargo run -- examples/example1.json example1.c
-gcc example1.c -o example1
-./example1
+curl -X POST http://localhost:8080/generate \
+  -H "Content-Type: application/json" \
+  --data @examples/example1.json
 ```
 
 ## 项目结构
 
 ```
 lowcodeForRust/
-├── Cargo.toml          # 项目配置和依赖
+├── Cargo.toml          # Rust项目配置和依赖
 ├── README.md           # 本文件
-├── src/
-│   ├── main.rs         # 主程序入口
+├── SDK.md              # SDK使用文档
+├── src/                # Rust后端代码
+│   ├── lib.rs          # SDK库入口
+│   ├── main.rs         # Web服务入口
 │   ├── models.rs       # 数据模型定义
 │   ├── logicflow.rs    # LogicFlow JSON 转换器
 │   ├── parser.rs       # JSON解析模块
 │   └── generator.rs    # C代码生成器
-└── examples/           # 示例JSON文件
+├── frontend/           # React前端项目
+│   ├── package.json    # 前端依赖配置
+│   ├── vite.config.ts  # Vite配置
+│   ├── tsconfig.json   # TypeScript配置
+│   ├── src/
+│   │   ├── App.tsx     # 主应用组件
+│   │   ├── components/ # React组件
+│   │   │   ├── FlowchartEditor.tsx  # LogicFlow编辑器
+│   │   │   ├── CodeViewer.tsx       # 代码查看器
+│   │   │   └── Header.tsx           # 头部组件
+│   │   └── main.tsx    # 入口文件
+│   └── README.md       # 前端说明文档
+└── examples/           # 示例文件
     ├── example1.json
     ├── example2.json
     ├── example3.json
     ├── logicflow_example.json
-    └── logicflow_complex.json
+    ├── logicflow_complex.json
+    └── sdk_example.rs  # SDK使用示例
 ```
+
+## SDK特性
+
+- ✅ 完整的类型安全API
+- ✅ 可配置的代码生成选项
+- ✅ 支持自定义缩进、头文件、函数名
+- ✅ 完整的错误处理
+- ✅ 支持Flowchart和LogicFlow两种JSON格式
+- ✅ 详细的文档和示例
 
 ## 开发计划
 
@@ -256,6 +345,8 @@ lowcodeForRust/
 - [ ] 优化代码生成逻辑
 - [ ] 添加错误检查和验证
 - [x] 支持从流程图工具直接导出JSON（LogicFlow）
+- [x] 独立SDK模式
+- [x] 可配置的代码生成选项
 
 ## 许可证
 

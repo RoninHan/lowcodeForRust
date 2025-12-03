@@ -1,0 +1,198 @@
+.app-container {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f5f5f5;
+  overflow: hidden;
+}
+
+/* 顶部工具栏 */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #e0e0e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-icon {
+  font-size: 20px;
+  color: #1890ff;
+}
+
+.flowchart-name-input {
+  width: 250px;
+  font-size: 14px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+/* 画布区域 */
+.app-content {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  background: #f7f9ff;
+}
+
+.canvas-panel {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+
+.logicflow-container {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+}
+
+.code-panel {
+  width: 400px;
+  border-left: 1px solid #e0e0e0;
+  background: #1f232d;
+  color: #cfd7ff;
+  display: flex;
+  flex-direction: column;
+}
+
+.code-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.code-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.code-panel-status {
+  margin-left: 8px;
+  font-size: 12px;
+  color: #ffcc80;
+}
+
+.code-panel-body {
+  flex: 1;
+  padding: 16px;
+  overflow: auto;
+}
+
+.code-panel :global(.ant-btn) {
+  color: #f4f6ff;
+  border-color: rgba(255, 255, 255, 0.4);
+  background: transparent;
+}
+
+.code-panel :global(.ant-btn:hover) {
+  color: #1f232d;
+  background: #f4f6ff;
+  border-color: #f4f6ff;
+}
+
+.code-panel :global(.ant-btn[disabled]),
+.code-panel :global(.ant-btn[disabled]:hover),
+.code-panel :global(.ant-btn[disabled]:focus),
+.code-panel :global(.ant-btn[disabled] span),
+.code-panel :global(.ant-btn[disabled] .ant-btn-icon) {
+  color: rgba(255, 255, 255, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  opacity: 1 !important;
+}
+
+.code-content {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: #cfd7ff;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre;
+  word-wrap: normal;
+  tab-size: 2;
+}
+
+.code-panel-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .app-header {
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .header-left,
+  .header-right {
+    width: 100%;
+  }
+
+  .header-right {
+    justify-content: flex-end;
+  }
+
+  .flowchart-name-input {
+    width: 100%;
+  }
+
+  .app-content {
+    flex-direction: column;
+  }
+
+  .code-panel {
+    width: 100%;
+    height: 250px;
+  }
+}
+
+/* 滚动条样式 */
+.code-content::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.code-content::-webkit-scrollbar-track {
+  background: #1e1e1e;
+  border-radius: 4px;
+}
+
+.code-content::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 4px;
+}
+
+.code-content::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}
