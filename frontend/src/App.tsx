@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import LogicFlow from '@logicflow/core'
-import { DndPanel } from '@logicflow/extension'
+import { DndPanel, SelectionSelect } from '@logicflow/extension'
 import '@logicflow/core/dist/index.css'
 import '@logicflow/extension/dist/index.css'
 import { Button, message, Space, Input, Modal } from 'antd'
@@ -13,28 +13,87 @@ import {
   CheckCircleOutlined
 } from '@ant-design/icons'
 import axios from 'axios'
-import './App.css'
 
-const createBadgeIcon = (bgColor: string, label: string) => {
+// 创建带图标的 SVG
+const createNodeIcon = (bgColor: string, iconSvg: string) => {
   const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">
-      <rect width="48" height="48" rx="10" fill="${bgColor}" />
-      <text x="50%" y="50%" dy="0.35em" text-anchor="middle" font-size="14" font-family="'Segoe UI', Arial, sans-serif" fill="#fff">${label}</text>
+    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+      <defs>
+        <linearGradient id="grad-${bgColor.replace('#', '')}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:${bgColor};stop-opacity:1" />
+          <stop offset="100%" style="stop-color:${bgColor}dd;stop-opacity:1" />
+        </linearGradient>
+      </defs>
+      <rect width="48" height="48" rx="12" fill="url(#grad-${bgColor.replace('#', '')})" />
+      <g transform="translate(24, 24)">${iconSvg}</g>
     </svg>
   `
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 }
 
 const paletteIcons = {
-  selection: createBadgeIcon('#475569', 'SEL'),
-  start: createBadgeIcon('#16a34a', 'S'),
-  end: createBadgeIcon('#dc2626', 'E'),
-  condition: createBadgeIcon('#fb923c', 'IF'),
-  loop: createBadgeIcon('#a855f7', 'FOR'),
-  callback: createBadgeIcon('#0ea5e9', 'CB'),
-  api: createBadgeIcon('#6366f1', 'API'),
-  event: createBadgeIcon('#14b8a6', 'EV'),
+  // 框选工具 - 选择框图标
+  selection: createNodeIcon(
+    '#475569',
+    `<rect x="-10" y="-10" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.5" rx="2"/>
+     <circle cx="-6" cy="-6" r="2" fill="#fff"/>`
+  ),
+  // 开始节点 - 播放按钮
+  start: createNodeIcon(
+    '#16a34a',
+    `<path d="M -6 -8 L -6 8 L 8 0 Z" fill="#fff" stroke="#fff" stroke-width="0.5"/>`
+  ),
+  // 结束节点 - 停止/方块
+  end: createNodeIcon(
+    '#dc2626',
+    `<rect x="-6" y="-6" width="12" height="12" rx="1.5" fill="#fff"/>`
+  ),
+  // 条件分支 - 菱形
+  condition: createNodeIcon(
+    '#fb923c',
+    `<path d="M 0 -10 L 10 0 L 0 10 L -10 0 Z" fill="#fff" stroke="#fff" stroke-width="0.5"/>
+     <line x1="0" y1="-8" x2="0" y2="8" stroke="#fb923c" stroke-width="1.5"/>`
+  ),
+  // 循环 - 循环箭头
+  loop: createNodeIcon(
+    '#a855f7',
+    `<path d="M -8 -4 Q -8 -8 -4 -8 Q 0 -8 4 -4 Q 8 0 4 4 Q 0 8 -4 4" 
+           fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+     <path d="M 2 4 L 4 4 L 4 6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`
+  ),
+  // 回调 - 返回箭头
+  callback: createNodeIcon(
+    '#0ea5e9',
+    `<path d="M 6 -6 L -6 0 L 6 6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+     <line x1="-6" y1="0" x2="2" y2="0" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`
+  ),
+  // API/任务 - 网络/连接图标
+  api: createNodeIcon(
+    '#6366f1',
+    `<circle cx="-4" cy="-4" r="3" fill="none" stroke="#fff" stroke-width="2"/>
+     <circle cx="4" cy="-4" r="3" fill="none" stroke="#fff" stroke-width="2"/>
+     <circle cx="0" cy="4" r="3" fill="none" stroke="#fff" stroke-width="2"/>
+     <line x1="-4" y1="-4" x2="0" y2="4" stroke="#fff" stroke-width="2"/>
+     <line x1="4" y1="-4" x2="0" y2="4" stroke="#fff" stroke-width="2"/>
+     <line x1="-4" y1="-4" x2="4" y2="-4" stroke="#fff" stroke-width="1.5"/>`
+  ),
+  // 事件 - 闪电图标
+  event: createNodeIcon(
+    '#14b8a6',
+    `<path d="M -4 -8 L 2 -2 L -2 0 L 4 8 L -2 2 L 2 0 Z" fill="#fff" stroke="#fff" stroke-width="0.5"/>`
+  ),
 }
+
+const toolbarButtonClass =
+  'rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100'
+const toolbarDangerButtonClass =
+  'rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50'
+const primaryButtonClass =
+  'rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-indigo-500/90 disabled:cursor-not-allowed disabled:bg-indigo-300'
+const panelButtonBase =
+  'rounded-lg border px-3 py-1.5 text-xs font-medium tracking-wide transition'
+const panelButtonActive = `${panelButtonBase} border-white/40 text-white hover:bg-white hover:text-slate-900`
+const panelButtonDisabled = `${panelButtonBase} cursor-not-allowed border-white/20 bg-white/100 text-white/100`
 
 // 从环境变量获取 API 地址，如果没有则使用默认值
 const getApiBaseUrl = () => {
@@ -268,11 +327,19 @@ export default function App() {
     {
       label: '框选工具',
       icon: paletteIcons.selection,
+      image: paletteIcons.selection,
       callback: () => {
-        lfRef.current?.openSelectionSelect()
-        lfRef.current?.once('selection:selected', () => {
-          lfRef.current?.closeSelectionSelect()
-        })
+        const lf: any = lfRef.current
+        if (lf && typeof lf.openSelectionSelect === 'function') {
+          lf.openSelectionSelect()
+          if (typeof lf.once === 'function' && typeof lf.closeSelectionSelect === 'function') {
+            lf.once('selection:selected', () => {
+              lf.closeSelectionSelect()
+            })
+          }
+        } else {
+          message.info('当前版本暂未启用独立框选按钮，可直接按住 Shift 点击进行多选')
+        }
       },
     },
     {
@@ -280,6 +347,7 @@ export default function App() {
       text: '开始',
       label: '开始节点',
       icon: paletteIcons.start,
+      image: paletteIcons.start,
       properties: {
         pattern: 'start',
         status: 'ready',
@@ -290,6 +358,7 @@ export default function App() {
       text: '结束',
       label: '结束节点',
       icon: paletteIcons.end,
+      image: paletteIcons.end,
       properties: {
         pattern: 'end',
         status: 'done',
@@ -300,6 +369,7 @@ export default function App() {
       text: '条件',
       label: '条件分支（IF）',
       icon: paletteIcons.condition,
+      image: paletteIcons.condition,
       properties: {
         pattern: 'condition',
         trueLabel: 'Yes',
@@ -311,6 +381,7 @@ export default function App() {
       text: '循环',
       label: '循环控制（FOR）',
       icon: paletteIcons.loop,
+      image: paletteIcons.loop,
       properties: {
         pattern: 'loop',
         loopType: 'for-each',
@@ -323,6 +394,7 @@ export default function App() {
       text: '回调',
       label: '回调处理',
       icon: paletteIcons.callback,
+      image: paletteIcons.callback,
       properties: {
         pattern: 'callback',
         callbackName: 'onComplete',
@@ -333,6 +405,7 @@ export default function App() {
       text: 'API',
       label: 'API/任务',
       icon: paletteIcons.api,
+      image: paletteIcons.api,
       properties: {
         pattern: 'task',
         method: 'POST',
@@ -344,6 +417,7 @@ export default function App() {
       text: '事件',
       label: '事件触发',
       icon: paletteIcons.event,
+      image: paletteIcons.event,
       properties: {
         pattern: 'event',
         eventName: 'message',
@@ -366,7 +440,7 @@ export default function App() {
       keyboard: {
         enabled: true,
       },
-      plugins: [DndPanel],
+      plugins: [DndPanel, SelectionSelect],
     })
 
     lf.setPatternItems(PatternItems)
@@ -395,6 +469,44 @@ export default function App() {
 
     lf.render({})
     lfRef.current = lf
+
+    // 在渲染后手动设置图标
+    const applyIcons = () => {
+      const dndItems = document.querySelectorAll('.lf-dnd-item')
+      dndItems.forEach((item, index) => {
+        const shapeEl = item.querySelector('.lf-dnd-shape') as HTMLElement
+        const labelEl = item.querySelector('.lf-dnd-label') as HTMLElement
+        if (shapeEl) {
+          // 优先使用索引匹配，如果失败则使用标签文本匹配
+          const patternItem = PatternItems[index] || PatternItems.find((p) => p.label === labelEl?.textContent?.trim())
+          const iconUrl = patternItem?.image || patternItem?.icon
+          if (iconUrl) {
+            shapeEl.style.backgroundImage = `url("${iconUrl}")`
+            shapeEl.style.backgroundSize = 'contain'
+            shapeEl.style.backgroundRepeat = 'no-repeat'
+            shapeEl.style.backgroundPosition = 'center'
+            // 确保图标可见
+            shapeEl.style.display = 'flex'
+          }
+        }
+      })
+    }
+
+    // 使用 MutationObserver 监听 DOM 变化
+    const observer = new MutationObserver(() => {
+      applyIcons()
+    })
+
+    if (refContainer.current) {
+      observer.observe(refContainer.current, {
+        childList: true,
+        subtree: true,
+      })
+    }
+
+    // 立即尝试应用一次
+    setTimeout(applyIcons, 200)
+    setTimeout(applyIcons, 500)
 
     const autoUpdateEvents = [
       'node:added',
@@ -434,6 +546,7 @@ export default function App() {
     window.addEventListener('resize', handleResize)
 
     return () => {
+      observer.disconnect()
       window.removeEventListener('resize', handleResize)
       if (autoUpdateTimerRef.current) {
         clearTimeout(autoUpdateTimerRef.current)
@@ -509,18 +622,6 @@ export default function App() {
     }
   }
 
-  const activeButtonStyle = {
-    color: '#f5f8ff',
-    borderColor: 'rgba(255, 255, 255, 0.6)',
-    background: 'transparent',
-  }
-
-  const disabledButtonStyle = {
-    color: 'rgba(255, 255, 255, 0.45)',
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-    background: 'rgba(255, 255, 255, 0.08)',
-  }
-
   const handleManualGenerate = () => {
     generateCode()
   }
@@ -541,64 +642,55 @@ export default function App() {
   }
 
   return (
-    <div className="app-container">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-slate-100 text-slate-900">
       {/* 顶部工具栏 */}
-      <div className="app-header">
-        <div className="header-left">
-          <FileTextOutlined className="header-icon" />
+      <div className="flex items-center justify-between border-b border-slate-200 bg-white/90 px-6 py-3 shadow-sm backdrop-blur">
+        <div className="flex items-center gap-3">
+          <FileTextOutlined className="text-2xl text-indigo-500" />
           <Input
             value={flowchartName}
             onChange={(e) => setFlowchartName(e.target.value)}
             placeholder="流程图名称"
-            className="flowchart-name-input"
             maxLength={50}
+            className="w-64"
           />
         </div>
-        <div className="header-right">
-          <Space>
-            <Button
-              icon={<ClearOutlined />}
-              onClick={handleClear}
-              danger
-            >
-              清空
-            </Button>
-            <Button
-              icon={<DownloadOutlined />}
-              onClick={handleDownload}
-            >
-              下载 JSON
-            </Button>
-            <Button
-              type="primary"
-              icon={<CodeOutlined />}
-              onClick={handleManualGenerate}
-              loading={isGenerating}
-            >
-              {isGenerating ? '生成中...' : '生成 C 代码'}
-            </Button>
-          </Space>
-        </div>
+        <Space size="middle" className="flex items-center">
+          <Button icon={<ClearOutlined />} onClick={handleClear} className={toolbarDangerButtonClass}>
+            清空
+          </Button>
+          <Button icon={<DownloadOutlined />} onClick={handleDownload} className={toolbarButtonClass}>
+            下载 JSON
+          </Button>
+          <Button
+            icon={<CodeOutlined />}
+            onClick={handleManualGenerate}
+            loading={isGenerating}
+            className={primaryButtonClass}
+          >
+            {isGenerating ? '生成中...' : '生成 C 代码'}
+          </Button>
+        </Space>
       </div>
 
       {/* 画布 + 代码区域 */}
-      <div className="app-content">
-        <div className="canvas-panel">
-          <div ref={refContainer} className="logicflow-container" />
+      <div className="flex min-h-0 flex-1 bg-slate-50/80">
+        <div className="relative flex min-w-0 flex-1">
+          <div ref={refContainer} className="relative h-full w-full min-h-[520px]" />
         </div>
-        <div className="code-panel">
-          <div className="code-panel-header">
-            <div className="code-panel-title">
+        <div className="flex w-[420px] min-w-[320px] flex-col border-l border-slate-200 bg-slate-950 text-slate-100">
+          <div className="code-panel-header flex items-center justify-between border-b border-white/10 px-5 py-4">
+            <div className="flex items-center gap-2 text-base font-semibold text-white">
               <CodeOutlined />
               <span>生成的 C 代码</span>
-              {isGenerating && <span className="code-panel-status">更新中...</span>}
+              {isGenerating && <span className="text-xs text-amber-300">更新中...</span>}
             </div>
-            <Space>
+            <Space size="small">
               <Button
                 icon={copied ? <CheckCircleOutlined /> : <CopyOutlined />}
                 onClick={handleCopyCode}
                 disabled={!generatedCode}
-                style={generatedCode ? activeButtonStyle : disabledButtonStyle}
+                className={generatedCode ? panelButtonActive : panelButtonDisabled}
               >
                 {copied ? '已复制' : '复制'}
               </Button>
@@ -606,19 +698,21 @@ export default function App() {
                 icon={<DownloadOutlined />}
                 onClick={handleDownloadCode}
                 disabled={!generatedCode}
-                style={generatedCode ? activeButtonStyle : disabledButtonStyle}
+                className={generatedCode ? panelButtonActive : panelButtonDisabled}
               >
                 下载
               </Button>
             </Space>
           </div>
-          <div className="code-panel-body">
+          <div className="flex flex-1 flex-col overflow-hidden">
             {generatedCode ? (
-              <pre className="code-content">{generatedCode}</pre>
+              <pre className="code-scroll h-full flex-1 overflow-auto whitespace-pre text-left font-mono text-[13px] leading-relaxed text-white/95 px-5 py-4">
+                {generatedCode}
+              </pre>
             ) : (
-              <div className="code-panel-empty">
-                <p>拖拽节点构建流程图，系统会自动生成 C 代码</p>
-                <p>也可以点击上方按钮手动生成</p>
+              <div className="flex flex-1 flex-col items-center justify-center gap-2 px-5 text-center text-sm text-white/70">
+                <p>拖拽左侧节点到画布即可实时生成 C 代码</p>
+                <p>也可以点击顶部按钮手动触发生成</p>
               </div>
             )}
           </div>
